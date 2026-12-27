@@ -1,0 +1,25 @@
+# Copyright © 2026 Devin B. Royal. All Rights Reserved.
+# Example consumer workflow. Replace <publisher> at Marketplace publication.
+name: API contract
+on: [pull_request]
+permissions:
+  contents: read
+jobs:
+  contract:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      # Spec must be JSON. YAML users convert first, e.g. with their spec
+      # tooling's JSON export, then point spec-path at the JSON file.
+      - uses: <publisher>/java1kind-api-contract-gate@v1
+        id: gate
+        with:
+          spec-path: openapi.json
+          min-score: "80"
+          fail-on-error: "true"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: api-contract-report
+          path: ${{ steps.gate.outputs.report-path }}
+# Copyright © 2026 Devin B. Royal. All Rights Reserved.

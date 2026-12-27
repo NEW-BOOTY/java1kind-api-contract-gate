@@ -1,0 +1,1 @@
+{"info":{},"openapi":"2.0","paths":{"/CreateWidget":{"post":{"operationId":"createWidget"}},"/DeleteWidget":{"post":{"operationId":"createWidget"}}}}

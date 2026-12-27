@@ -1,0 +1,62 @@
+# Copyright © 2026 Devin B. Royal. All Rights Reserved.
+name: JAVA1KIND API Contract Gate
+description: >-
+  Deterministic OpenAPI 3.x design checks with a 0-100 score: operationIds,
+  responses, security, RFC 9457 errors, idempotency, rate limits.
+  No account, token, or network access.
+author: JAVA1KIND
+branding:
+  icon: git-pull-request
+  color: yellow
+inputs:
+  spec-path:
+    description: Path to the OpenAPI 3.x spec in JSON (convert YAML to JSON first).
+    required: true
+  min-score:
+    description: Minimum passing score, 0-100.
+    required: false
+    default: "80"
+  fail-on-error:
+    description: Fail the job when any error-severity finding is present.
+    required: false
+    default: "true"
+  report-output:
+    description: Where to write the JSON report.
+    required: false
+    default: api-contract-report.json
+outputs:
+  result:
+    description: pass or fail.
+    value: ${{ steps.gate.outputs.result }}
+  score:
+    description: Design score, 0-100.
+    value: ${{ steps.gate.outputs.score }}
+  error-count:
+    description: Number of error-severity findings.
+    value: ${{ steps.gate.outputs.error-count }}
+  warning-count:
+    description: Number of warning-severity findings.
+    value: ${{ steps.gate.outputs.warning-count }}
+  report-path:
+    description: Path of the written JSON report.
+    value: ${{ steps.gate.outputs.report-path }}
+runs:
+  using: composite
+  steps:
+    - id: gate
+      shell: bash
+      env:
+        INPUT_SPEC_PATH: ${{ inputs.spec-path }}
+        INPUT_MIN_SCORE: ${{ inputs.min-score }}
+        INPUT_FAIL_ON_ERROR: ${{ inputs.fail-on-error }}
+        INPUT_REPORT_OUTPUT: ${{ inputs.report-output }}
+      run: |
+        args=(
+          --workspace "$GITHUB_WORKSPACE"
+          --spec-path "$INPUT_SPEC_PATH"
+          --min-score "$INPUT_MIN_SCORE"
+          --report-output "$INPUT_REPORT_OUTPUT"
+        )
+        if [ "$INPUT_FAIL_ON_ERROR" = "true" ]; then args+=(--fail-on-error); fi
+        python3 "$GITHUB_ACTION_PATH/src/contract_gate.py" "${args[@]}"
+# Copyright © 2026 Devin B. Royal. All Rights Reserved.
